@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BudgetBloom.Application/BudgetBloom.Application.csproj" />
+  <Project Path="BudgetBloom.Domain/BudgetBloom.Domain.csproj" />
+  <Project Path="BudgetBloom.Infrastructure/BudgetBloom.Infrastructure.csproj" />
+  <Project Path="BudgetBloom.Web/BudgetBloom.Web.csproj" />
+</Solution>
