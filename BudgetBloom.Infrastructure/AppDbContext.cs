@@ -1,4 +1,9 @@
-class AppDbContext : DbContext
+using Microsoft.EntityFrameworkCore;
+using BudgetBloom.Domain.Entities;
+
+namespace BudgetBloom.Infrastructure;
+
+public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
