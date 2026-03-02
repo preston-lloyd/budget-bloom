@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using BudgetBloom.Domain.Entities;
+using BudgetBloom.Infrastructure;
 using BudgetBloom.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -10,13 +12,16 @@ public class RegisterModel : PageModel
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly AppDbContext _db;
 
     public RegisterModel(
         UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager)
+        SignInManager<ApplicationUser> signInManager,
+        AppDbContext db)
     {
         _userManager = userManager;
         _signInManager = signInManager;
+        _db = db;
     }
 
     [BindProperty]
@@ -68,6 +73,14 @@ public class RegisterModel : PageModel
             var result = await _userManager.CreateAsync(user, Input.Password);
             if (result.Succeeded)
             {
+                var domainUser = new User
+                {
+                    IdentityId = user.Id,
+                    Email = user.Email!,
+                    Name = user.DisplayName ?? user.Email ?? ""
+                };
+                _db.AppUsers.Add(domainUser);
+                await _db.SaveChangesAsync();
                 await _signInManager.SignInAsync(user, isPersistent: false);
                 return LocalRedirect(ReturnUrl);
             }

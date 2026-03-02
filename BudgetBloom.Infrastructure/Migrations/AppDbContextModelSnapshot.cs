@@ -138,7 +138,10 @@ namespace BudgetBloom.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("User");
+                    b.HasIndex("IdentityId")
+                        .IsUnique();
+
+                    b.ToTable("AppUsers");
                 });
 
             modelBuilder.Entity("BudgetBloom.Infrastructure.Identity.ApplicationUser", b =>
@@ -401,6 +404,15 @@ namespace BudgetBloom.Infrastructure.Migrations
                         .HasForeignKey("SourceId");
 
                     b.Navigation("Organization");
+                });
+
+            modelBuilder.Entity("BudgetBloom.Domain.Entities.User", b =>
+                {
+                    b.HasOne("BudgetBloom.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("IdentityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("CategoryTransaction", b =>
