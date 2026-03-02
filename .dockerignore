@@ -1,0 +1,9 @@
+**/.git
+**/.vs
+**/bin
+**/obj
+**/node_modules
+**/*.user
+**/Dockerfile*
+**/docker-compose*
+**/.dockerignore
