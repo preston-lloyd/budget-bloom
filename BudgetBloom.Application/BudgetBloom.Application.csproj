@@ -1,7 +1,8 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\BudgetBloom.Domain\BudgetBloom.Domain.csproj" />
+    <ProjectReference Include="..\BudgetBloom.Infrastructure\BudgetBloom.Infrastructure.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
