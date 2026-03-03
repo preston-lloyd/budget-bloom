@@ -1,6 +1,10 @@
-namespace BudgetBloom.Application.Services;
+using BudgetBloom.Application.Services;
+using BudgetBloom.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
-public class DashboardService
+namespace BudgetBloom.Infrastructure.Services;
+
+public class DashboardService : IDashboardService
 {
     private readonly AppDbContext _dbContext;
 
@@ -11,49 +15,39 @@ public class DashboardService
 
     public async Task<decimal> GetCurrentBalance(int organizationId)
     {
-        var currentBalance = await _dbContext.Transactions
+        return await _dbContext.Transactions
             .Where(t => t.OrganizationId == organizationId)
             .SumAsync(t => t.Amount);
-
-        return currentBalance;
     }
 
     public async Task<decimal> GetTotalRecurringIncome(int organizationId)
     {
-        var recurringExpenses = await _dbContext.RecurringTransactions
+        return await _dbContext.RecurringTransactions
             .Where(rt => rt.OrganizationId == organizationId && rt.Type == TransactionType.Expense)
             .SumAsync(rt => rt.Amount);
-
-        return recurringExpenses;
     }
 
     public async Task<decimal> GetTotalRecurringExpenses(int organizationId)
     {
-        var recurringIncome = await _dbContext.RecurringTransactions
+        return await _dbContext.RecurringTransactions
             .Where(rt => rt.OrganizationId == organizationId && rt.Type == TransactionType.Income)
             .SumAsync(rt => rt.Amount);
-
-        return recurringIncome;
     }
 
     public async Task<decimal> GetTimeframeRecurringIncome(int organizationId, int startDay, int endDay)
     {
-        var recurringIncome = await _dbContext.RecurringTransactions
+        return await _dbContext.RecurringTransactions
             .Where(rt => rt.OrganizationId == organizationId && rt.Type == TransactionType.Income)
             .Where(rt => rt.DayOfMonth >= startDay && rt.DayOfMonth <= endDay)
             .SumAsync(rt => rt.Amount);
-
-        return recurringIncome;
     }
 
     public async Task<decimal> GetTimeframeRecurringExpenses(int organizationId, int startDay, int endDay)
     {
-        var recurringExpenses = await _dbContext.RecurringTransactions
+        return await _dbContext.RecurringTransactions
             .Where(rt => rt.OrganizationId == organizationId && rt.Type == TransactionType.Expense)
             .Where(rt => rt.DayOfMonth >= startDay && rt.DayOfMonth <= endDay)
             .SumAsync(rt => rt.Amount);
-
-        return recurringExpenses;
     }
 
     public async Task<decimal> GetTimeframeRecurringBalance(int organizationId, int startDay, int endDay)

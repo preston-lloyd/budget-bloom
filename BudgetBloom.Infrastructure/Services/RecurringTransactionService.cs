@@ -1,10 +1,11 @@
 using BudgetBloom.Application.Models;
+using BudgetBloom.Application.Services;
 using BudgetBloom.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace BudgetBloom.Application.Services;
+namespace BudgetBloom.Infrastructure.Services;
 
-public class RecurringTransactionService
+public class RecurringTransactionService : IRecurringTransactionService
 {
     private readonly AppDbContext _dbContext;
 
@@ -46,13 +47,13 @@ public class RecurringTransactionService
         };
     }
 
-    public async Task<RecurringTransaction> GetAsync(int organizationId, int recurringTransactionId)
+    public async Task<RecurringTransaction?> GetAsync(int organizationId, int recurringTransactionId)
     {
         return await _dbContext.RecurringTransactions
             .Where(rt => rt.OrganizationId == organizationId && rt.Id == recurringTransactionId)
             .FirstOrDefaultAsync();
     }
-    
+
     public async Task<RecurringTransaction> CreateAsync(RecurringTransaction recurringTransaction)
     {
         _dbContext.RecurringTransactions.Add(recurringTransaction);
@@ -69,7 +70,8 @@ public class RecurringTransactionService
 
     public async Task<RecurringTransaction> DeleteAsync(int organizationId, int recurringTransactionId)
     {
-        var recurringTransaction = await GetAsync(organizationId, recurringTransactionId);
+        var recurringTransaction = await GetAsync(organizationId, recurringTransactionId)
+            ?? throw new InvalidOperationException($"Recurring transaction {recurringTransactionId} not found.");
         _dbContext.RecurringTransactions.Remove(recurringTransaction);
         await _dbContext.SaveChangesAsync();
         return recurringTransaction;

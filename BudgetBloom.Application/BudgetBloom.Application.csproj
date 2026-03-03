@@ -2,7 +2,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\BudgetBloom.Domain\BudgetBloom.Domain.csproj" />
-    <ProjectReference Include="..\BudgetBloom.Infrastructure\BudgetBloom.Infrastructure.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
