@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
@@ -145,10 +145,16 @@ namespace BudgetBloom.Infrastructure.Migrations
                 name: "RecurringTransactionId",
                 table: "Categories");
 
-            migrationBuilder.RenameColumn(
-                name: "Type",
+            migrationBuilder.AddColumn<int>(
+                name: "DayOfMonth",
                 table: "Transactions",
-                newName: "DayOfMonth");
+                type: "integer",
+                nullable: false,
+                defaultValue: 1);
+
+            migrationBuilder.DropColumn(
+                name: "Type",
+                table: "Transactions");
 
             migrationBuilder.AlterColumn<int>(
                 name: "SourceId",
