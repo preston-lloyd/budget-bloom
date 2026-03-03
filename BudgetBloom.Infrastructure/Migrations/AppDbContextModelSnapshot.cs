@@ -37,9 +37,14 @@ namespace BudgetBloom.Infrastructure.Migrations
                     b.Property<int?>("OrganizationId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("RecurringTransactionId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("OrganizationId");
+
+                    b.HasIndex("RecurringTransactionId");
 
                     b.ToTable("Categories");
                 });
@@ -59,6 +64,52 @@ namespace BudgetBloom.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Organizations");
+                });
+
+            modelBuilder.Entity("BudgetBloom.Domain.Entities.RecurringTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("DayOfMonth")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Frequency")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("FrequencyType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("OrganizationId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SourceId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("SourceId");
+
+                    b.ToTable("RecurringTransactions");
                 });
 
             modelBuilder.Entity("BudgetBloom.Domain.Entities.Source", b =>
@@ -94,17 +145,24 @@ namespace BudgetBloom.Infrastructure.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("numeric");
 
-                    b.Property<int>("DayOfMonth")
-                        .HasColumnType("integer");
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Notes")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("OrganizationId")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("SourceId")
+                    b.Property<int>("SourceId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Type")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -378,6 +436,29 @@ namespace BudgetBloom.Infrastructure.Migrations
                     b.HasOne("BudgetBloom.Domain.Entities.Organization", null)
                         .WithMany("Categories")
                         .HasForeignKey("OrganizationId");
+
+                    b.HasOne("BudgetBloom.Domain.Entities.RecurringTransaction", null)
+                        .WithMany("Categories")
+                        .HasForeignKey("RecurringTransactionId");
+                });
+
+            modelBuilder.Entity("BudgetBloom.Domain.Entities.RecurringTransaction", b =>
+                {
+                    b.HasOne("BudgetBloom.Domain.Entities.Organization", "Organization")
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BudgetBloom.Domain.Entities.Source", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("Source");
                 });
 
             modelBuilder.Entity("BudgetBloom.Domain.Entities.Source", b =>
@@ -399,11 +480,15 @@ namespace BudgetBloom.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("BudgetBloom.Domain.Entities.Source", null)
+                    b.HasOne("BudgetBloom.Domain.Entities.Source", "Source")
                         .WithMany("Transactions")
-                        .HasForeignKey("SourceId");
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Organization");
+
+                    b.Navigation("Source");
                 });
 
             modelBuilder.Entity("BudgetBloom.Domain.Entities.User", b =>
@@ -503,6 +588,11 @@ namespace BudgetBloom.Infrastructure.Migrations
                     b.Navigation("Sources");
 
                     b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("BudgetBloom.Domain.Entities.RecurringTransaction", b =>
+                {
+                    b.Navigation("Categories");
                 });
 
             modelBuilder.Entity("BudgetBloom.Domain.Entities.Source", b =>
